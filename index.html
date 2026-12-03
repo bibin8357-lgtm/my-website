@@ -6,12 +6,12 @@
   <title>ASCII Portrait Generator</title>
   <style>
     :root {
-      --bg: #0c0f10;
-      --panel: #151a1c;
-      --border: #262f33;
-      --text: #e8eef0;
+      --bg: #090c0d;
+      --panel: #14191b;
+      --border: #252e32;
+      --text: #eef4f6;
       --muted: #8b989e;
-      --accent: #4fd1c5;
+      --accent: #38d9c0;
     }
 
     * {
@@ -27,32 +27,40 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px 48px;
-      gap: 20px;
+      padding: 16px 12px 40px;
+      gap: 14px;
     }
 
     .controls {
       width: 100%;
-      max-width: 920px;
+      max-width: 780px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .full-row {
+      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 16px 24px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .control-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       font-size: 12px;
       color: var(--muted);
     }
 
-    .control-group label span {
+    .control-group span {
       color: var(--text);
       font-weight: 600;
     }
@@ -60,18 +68,24 @@
     input[type="file"] {
       color: var(--text);
       font-size: 12px;
-      max-width: 240px;
+      max-width: 100%;
     }
 
     input[type="range"] {
-      width: 130px;
+      width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     button {
       background: var(--accent);
-      color: #071112;
+      color: #061210;
       border: none;
       border-radius: 8px;
       padding: 9px 14px;
@@ -79,111 +93,169 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      margin-left: auto;
     }
 
-    button:hover {
-      filter: brightness(1.08);
+    button.secondary {
+      background: #1f272a;
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .stage {
       width: 100%;
-      max-width: 920px;
-      background: #090b0c;
+      max-width: 780px;
+      background: #07090a;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px;
       display: flex;
       justify-content: center;
-      overflow: auto;
-      position: relative;
+      align-items: center;
+      overflow-x: auto;
+      min-height: 220px;
     }
 
     #ascii-output {
       margin: 0;
-      line-height: 0.92;
-      letter-spacing: 0.08em;
+      line-height: 0.95;
+      letter-spacing: 0.05em;
       white-space: pre;
-      user-select: all;
-      position: relative;
-      z-index: 1;
+      font-variant-ligatures: none;
     }
 
-    .glow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 52% 62%, rgba(45, 212, 191, 0.09), transparent 45%);
-      z-index: 0;
-    }
-
-    .hint {
+    .status {
       font-size: 12px;
       color: var(--muted);
+      min-height: 18px;
       text-align: center;
-      max-width: 720px;
-      line-height: 1.5;
+    }
+
+    /* Fallback modal for iOS/mobile browsers that block direct downloads */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 50;
+      padding: 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal img {
+      max-width: 95vw;
+      max-height: 75vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #07090a;
+    }
+
+    .modal p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="glow-layer"></div>
-
   <div class="controls">
-    <div class="control-group">
-      <label for="photo-input">Choose Photo</label>
-      <input id="photo-input" type="file" accept="image/*" />
+    <div class="full-row">
+      <div class="control-group" style="flex: 1; min-width: 180px;">
+        <label for="photo-input">Select Photo</label>
+        <input id="photo-input" type="file" accept="image/*" />
+      </div>
+      <div class="btn-row">
+        <button id="fit-btn" class="secondary" type="button">Auto-Fit</button>
+        <button id="download-btn" type="button">Save PNG</button>
+      </div>
     </div>
 
     <div class="control-group">
-      <label for="cols-range">Columns: <span id="cols-val">130</span></label>
-      <input id="cols-range" type="range" min="60" max="220" step="2" value="130" />
+      <label for="cols-range">Columns: <span id="cols-val">96</span></label>
+      <input id="cols-range" type="range" min="48" max="180" step="2" value="96" />
     </div>
 
     <div class="control-group">
-      <label for="font-range">Font Size: <span id="font-val">7</span>px</label>
-      <input id="font-range" type="range" min="4" max="14" step="1" value="7" />
+      <label for="font-range">Font Size: <span id="font-val">5</span>px</label>
+      <input id="font-range" type="range" min="3" max="12" step="1" value="5" />
     </div>
 
     <div class="control-group">
-      <label for="boost-range">Color Boost: <span id="boost-val">1.35</span>x</label>
-      <input id="boost-range" type="range" min="0.8" max="2.2" step="0.05" value="1.35" />
+      <label for="boost-range">Color Boost: <span id="boost-val">1.45</span>x</label>
+      <input id="boost-range" type="range" min="0.8" max="2.4" step="0.05" value="1.45" />
     </div>
 
-    <button id="download-btn" type="button">Download PNG</button>
+    <div class="control-group">
+      <label for="contrast-range">Contrast: <span id="contrast-val">1.25</span>x</label>
+      <input id="contrast-range" type="range" min="0.7" max="2.0" step="0.05" value="1.25" />
+    </div>
   </div>
 
-  <div class="stage">
+  <div class="stage" id="stage">
     <pre id="ascii-output"></pre>
   </div>
 
-  <div class="hint">
-    Tip: Use a clear, well-lit portrait with a dark or uncluttered background for the sharpest contrast.
-    To export a clean PNG, you can also screenshot the <code>.stage</code> box or use the Download PNG button.
+  <div class="status" id="status">Pick a photo above to generate character art.</div>
+
+  <div class="modal" id="preview-modal">
+    <p>Press &amp; hold the image below to save it to your gallery.</p>
+    <img id="preview-img" alt="Generated ASCII Portrait" />
+    <button id="close-modal" class="secondary" type="button">Close</button>
   </div>
 
   <canvas id="work-canvas" style="display:none;"></canvas>
 
   <script>
-    // Ordered roughly from sparse/dark to dense/bright glyphs
     const CHARS = " .:-=+*#%?70@";
 
     const photoInput = document.getElementById("photo-input");
     const colsRange = document.getElementById("cols-range");
     const fontRange = document.getElementById("font-range");
     const boostRange = document.getElementById("boost-range");
+    const contrastRange = document.getElementById("contrast-range");
+
     const colsVal = document.getElementById("cols-val");
     const fontVal = document.getElementById("font-val");
     const boostVal = document.getElementById("boost-val");
+    const contrastVal = document.getElementById("contrast-val");
+
+    const stage = document.getElementById("stage");
     const outputEl = document.getElementById("ascii-output");
+    const statusEl = document.getElementById("status");
     const canvas = document.getElementById("work-canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    const fitBtn = document.getElementById("fit-btn");
     const downloadBtn = document.getElementById("download-btn");
+    const modal = document.getElementById("preview-modal");
+    const previewImg = document.getElementById("preview-img");
+    const closeModal = document.getElementById("close-modal");
 
     let currentImg = null;
+    let lastGrid = null;
 
     function clampByte(n) {
       return Math.max(0, Math.min(255, Math.round(n)));
+    }
+
+    function applyContrast(val, c) {
+      return (val - 128) * c + 128;
+    }
+
+    function autoFitFont() {
+      const cols = Number(colsRange.value);
+      const availableWidth = Math.max(240, stage.clientWidth - 32);
+      // Approximate width per character including slight letter-spacing
+      const idealFont = Math.floor(availableWidth / (cols * 0.64));
+      const clamped = Math.max(3, Math.min(12, idealFont));
+      fontRange.value = String(clamped);
     }
 
     function renderAscii() {
@@ -192,16 +264,17 @@
       const cols = Number(colsRange.value);
       const fontSize = Number(fontRange.value);
       const boost = Number(boostRange.value);
+      const contrast = Number(contrastRange.value);
 
       colsVal.textContent = cols;
       fontVal.textContent = fontSize;
       boostVal.textContent = boost.toFixed(2);
+      contrastVal.textContent = contrast.toFixed(2);
 
       outputEl.style.fontSize = `${fontSize}px`;
 
-      // Monospace characters are taller than they are wide (~0.55–0.6 ratio)
-      const aspectCorrection = 0.54;
-      const rows = Math.max(20, Math.round((currentImg.height / currentImg.width) * cols * aspectCorrection));
+      const aspectCorrection = 0.55;
+      const rows = Math.max(24, Math.round((currentImg.height / currentImg.width) * cols * aspectCorrection));
 
       canvas.width = cols;
       canvas.height = rows;
@@ -210,100 +283,164 @@
 
       const { data } = ctx.getImageData(0, 0, cols, rows);
       const fragment = document.createDocumentFragment();
+      const grid = [];
 
       for (let y = 0; y < rows; y++) {
+        const rowCells = [];
         for (let x = 0; x < cols; x++) {
           const idx = (y * cols + x) * 4;
-          const r = data[idx];
-          const g = data[idx + 1];
-          const b = data[idx + 2];
+          const rawR = data[idx];
+          const rawG = data[idx + 1];
+          const rawB = data[idx + 2];
 
-          // Perceived luminance (0..255)
-          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          const crRaw = applyContrast(rawR, contrast);
+          const cgRaw = applyContrast(rawG, contrast);
+          const cbRaw = applyContrast(rawB, contrast);
+
+          const lum = clampByte(0.2126 * crRaw + 0.7152 * cgRaw + 0.0722 * cbRaw);
           const charIndex = Math.min(
             CHARS.length - 1,
             Math.floor((lum / 255) * CHARS.length)
           );
           const ch = CHARS[charIndex];
 
+          let colorStr = "";
           const span = document.createElement("span");
           span.textContent = ch;
 
           if (ch !== " ") {
-            const cr = clampByte(r * boost + 20);
-            const cg = clampByte(g * boost + 20);
-            const cb = clampByte(b * boost + 20);
-            span.style.color = `rgb(${cr}, ${cg}, ${cb})`;
+            const cr = clampByte(crRaw * boost + 16);
+            const cg = clampByte(cgRaw * boost + 16);
+            const cb = clampByte(cbRaw * boost + 16);
+            colorStr = `rgb(${cr}, ${cg}, ${cb})`;
+            span.style.color = colorStr;
           }
 
+          rowCells.push({ ch, color: colorStr });
           fragment.appendChild(span);
         }
+        grid.push(rowCells);
         if (y < rows - 1) {
           fragment.appendChild(document.createTextNode("\n"));
         }
       }
 
+      lastGrid = grid;
       outputEl.replaceChildren(fragment);
+      statusEl.textContent = `Rendered ${cols}×${rows} grid. Tap "Save PNG" to export.`;
+    }
+
+    function buildExportCanvas() {
+      if (!lastGrid || !lastGrid.length) return null;
+
+      const rows = lastGrid.length;
+      const cols = lastGrid[0].length;
+      // Render export at crisp high resolution so text stays sharp
+      const exportFont = 12;
+      const stepX = exportFont * 0.66;
+      const stepY = exportFont * 0.98;
+      const pad = 28;
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = Math.ceil(cols * stepX + pad * 2);
+      outCanvas.height = Math.ceil(rows * stepY + pad * 2);
+
+      const octx = outCanvas.getContext("2d");
+      octx.fillStyle = "#07090a";
+      octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      octx.font = `${exportFont}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      octx.textBaseline = "top";
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const { ch, color } = lastGrid[y][x];
+          if (ch !== " ") {
+            octx.fillStyle = color || "#ffffff";
+            octx.fillText(ch, pad + x * stepX, pad + y * stepY);
+          }
+        }
+      }
+
+      return outCanvas;
     }
 
     photoInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
+      statusEl.textContent = "Loading photo...";
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
           currentImg = img;
+          autoFitFont();
           renderAscii();
         };
-        img.src = reader.result;
+        img.onerror = () => {
+          statusEl.textContent = "Could not read that image format. Try JPG or PNG.";
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.onerror = () => {
+        statusEl.textContent = "Failed to load file.";
       };
       reader.readAsDataURL(file);
     });
 
-    [colsRange, fontRange, boostRange].forEach((el) => {
+    colsRange.addEventListener("input", () => {
+      autoFitFont();
+      renderAscii();
+    });
+
+    [fontRange, boostRange, contrastRange].forEach((el) => {
       el.addEventListener("input", renderAscii);
     });
 
-    downloadBtn.addEventListener("click", () => {
+    fitBtn.addEventListener("click", () => {
       if (!currentImg) return;
+      autoFitFont();
+      renderAscii();
+    });
 
-      const fontSize = Number(fontRange.value);
-      const lineHeight = fontSize * 0.95;
-      const charWidth = fontSize * 0.62;
-      const lines = outputEl.textContent.split("\n");
-      const maxLen = Math.max(...lines.map((l) => l.length), 1);
-
-      const exportCanvas = document.createElement("canvas");
-      const pad = 24;
-      exportCanvas.width = Math.ceil(maxLen * charWidth + pad * 2);
-      exportCanvas.height = Math.ceil(lines.length * lineHeight + pad * 2);
-
-      const ectx = exportCanvas.getContext("2d");
-      ectx.fillStyle = "#090b0c";
-      ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-
-      ectx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
-      ectx.textBaseline = "top";
-
-      const spans = outputEl.querySelectorAll("span");
-      let i = 0;
-      for (let row = 0; row < lines.length; row++) {
-        for (let col = 0; col < lines[row].length; col++) {
-          const sp = spans[i++];
-          const ch = lines[row][col];
-          if (ch !== " " && sp) {
-            ectx.fillStyle = sp.style.color || "#ffffff";
-            ectx.fillText(ch, pad + col * charWidth, pad + row * lineHeight);
-          }
-        }
+    downloadBtn.addEventListener("click", () => {
+      if (!lastGrid) {
+        statusEl.textContent = "Select a photo first before saving PNG.";
+        return;
       }
 
-      const link = document.createElement("a");
-      link.download = "ascii-portrait.png";
-      link.href = exportCanvas.toDataURL("image/png");
-      link.click();
+      const outCanvas = buildExportCanvas();
+      if (!outCanvas) return;
+
+      const dataUrl = outCanvas.toDataURL("image/png");
+
+      outCanvas.toBlob((blob) => {
+        if (!blob) {
+          previewImg.src = dataUrl;
+          modal.classList.add("open");
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ascii-portrait.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        // Also open save modal after a brief moment in case mobile browser blocks automatic download
+        setTimeout(() => {
+          previewImg.src = dataUrl;
+          modal.classList.add("open");
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }, 250);
+      }, "image/png");
+    });
+
+    closeModal.addEventListener("click", () => {
+      modal.classList.remove("open");
     });
   </script>
 </body>
