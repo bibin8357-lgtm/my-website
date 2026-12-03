@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>For You</title>
+  <title>For You — Bibin Binoy</title>
   <style>
     * {
       box-sizing: border-box;
@@ -71,19 +71,33 @@
       color: #b8c7cc;
     }
 
+    .from-tag {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: #6f8288;
+    }
+
     .caption {
       position: fixed;
-      bottom: 26px;
+      bottom: 24px;
       left: 0;
       right: 0;
       text-align: center;
       font-size: 13px;
       letter-spacing: 0.08em;
-      color: rgba(238, 244, 246, 0.75);
+      color: rgba(238, 244, 246, 0.78);
       opacity: 0;
       transition: opacity 1.2s ease;
       pointer-events: none;
       padding: 0 16px;
+      line-height: 1.5;
+    }
+
+    .caption span {
+      display: block;
+      font-size: 11px;
+      color: rgba(79, 209, 197, 0.75);
+      margin-top: 4px;
     }
 
     .caption.show {
@@ -100,14 +114,17 @@
   <div class="prompt" id="prompt">
     <div class="pulse-ring">✦</div>
     <div class="prompt-text">Touch the screen</div>
+    <div class="from-tag">from Bibin Binoy</div>
   </div>
 
   <canvas id="canvas"></canvas>
-  <div class="caption" id="caption">And somehow it turned interesting.</div>
+  <div class="caption" id="caption">
+    And somehow it turned interesting.
+    <span>— Bibin Binoy</span>
+  </div>
 
   <script>
-    // Change this filename if you named her photo something else in GitHub
-    const IMAGE_SRC = "gf.jpg";
+    const IMAGE_SRC = "IMG_2824.jpeg";
     const CHARS = " .:-=+*#%?70@";
 
     const canvas = document.getElementById("canvas");
@@ -128,7 +145,7 @@
 
     img.onerror = () => {
       promptEl.querySelector(".prompt-text").textContent =
-        "Photo not found — make sure gf.jpg is uploaded in your repo";
+        "Photo not found — check IMG_2824.jpeg in your repo";
     };
 
     function clamp(v) {
@@ -146,16 +163,14 @@
       canvas.style.height = vh + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Fit portrait cleanly inside mobile/desktop screen
       const maxW = vw * 0.92;
       const maxH = vh * 0.82;
       const scale = Math.min(maxW / img.width, maxH / img.height);
       const drawW = img.width * scale;
       const drawH = img.height * scale;
       const offsetX = (vw - drawW) / 2;
-      const offsetY = (vh - drawH) / 2 - 10;
+      const offsetY = (vh - drawH) / 2 - 12;
 
-      // Grid resolution tuned to screen width
       const cols = vw < 500 ? 88 : 130;
       const cellW = drawW / cols;
       const cellH = cellW * 1.65;
@@ -177,7 +192,6 @@
           const g = data[i + 1];
           const b = data[i + 2];
 
-          // Slight contrast & brightness boost so face details glow on dark background
           const cr = (r - 128) * 1.2 + 128;
           const cg = (g - 128) * 1.2 + 128;
           const cb = (b - 128) * 1.2 + 128;
@@ -190,7 +204,6 @@
           const tx = offsetX + x * cellW;
           const ty = offsetY + y * cellH;
 
-          // Start scattered around the screen
           const angle = Math.random() * Math.PI * 2;
           const dist = Math.max(vw, vh) * (0.4 + Math.random() * 0.7);
 
@@ -216,7 +229,6 @@
       ctx.fillStyle = "rgba(7, 9, 10, 0.35)";
       ctx.fillRect(0, 0, vw, vh);
 
-      // Subtle teal ambient glow behind portrait
       const grad = ctx.createRadialGradient(vw / 2, vh * 0.55, 10, vw / 2, vh * 0.55, vw * 0.45);
       grad.addColorStop(0, "rgba(79, 209, 197, 0.08)");
       grad.addColorStop(1, "transparent");
@@ -258,7 +270,6 @@
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
         animate();
       } else if (e && e.touches) {
-        // Gentle ripple scatter when she taps again after it forms
         const touch = e.touches[0];
         ripple(touch.clientX, touch.clientY);
       } else if (e) {
